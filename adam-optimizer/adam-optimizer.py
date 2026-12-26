@@ -1,10 +1,10 @@
 import numpy as np
 
 def adam_step(
-    param,
-    grad,
-    m,
-    v,
+    param: list,
+    grad: list,
+    m: list,
+    v: list,
     t: int,
     lr: float = 1e-3,
     beta1: float = 0.9,
@@ -14,29 +14,20 @@ def adam_step(
     """
     Returns (param_new, m_new, v_new) as NumPy arrays.
     """
-    p = np.asarray(param, dtype=np.float64)
-    g = np.asarray(grad, dtype=np.float64)
-    m_arr = np.asarray(m, dtype=np.float64)
-    v_arr = np.asarray(v, dtype=np.float64)
+    param=np.asarray(param)
+    grad=np.asarray(grad)
+    v=np.asarray(v)
+    m=np.asarray(m)
+    
+    m=beta1*m+(1-beta1)*grad
+    v=beta2*v+(1-beta2)*grad**2
 
-    one_minus_b1 = 1.0 - beta1
-    one_minus_b2 = 1.0 - beta2
+    mt=np.copy(m)
+    vt=np.copy(v)
 
-    # Step 1 & 2: Update moments with minimal temporary allocations
-    m_new = m_arr * beta1
-    m_new += one_minus_b1 * g
+    mt=m/(1-beta1**t)
+    vt=v/(1-beta2**t)
 
-    g_sq = g * g
-    v_new = v_arr * beta2
-    v_new += one_minus_b2 * g_sq
+    param=param-lr*(mt/(vt**(1/2)+eps))
 
-    # Step 3 & 4: Fold bias correction into effective step size
-    bias_corr1 = 1.0 - beta1 ** t
-    bias_corr2 = 1.0 - beta2 ** t
-    step_size = lr * np.sqrt(bias_corr2) / bias_corr1
-
-    denom = np.sqrt(v_new)
-    denom += eps * np.sqrt(bias_corr2)
-
-    param_new = p - step_size * (m_new / denom)
-    return param_new, m_new, v_new
+    return (param, m, v)
